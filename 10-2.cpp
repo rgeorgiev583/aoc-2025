@@ -1,11 +1,23 @@
 #include <iostream>
 #include <queue>
-#include <set>
 #include <sstream>
+#include <unordered_set>
 #include <vector>
 
+#include <boost/functional/hash.hpp>
+
+using namespace std;
+
+template <> struct std::hash<vector<unsigned int>> {
+  size_t operator()(const vector<unsigned int> &s) const noexcept {
+    size_t hash_value{0};
+    for (int elem : s)
+      boost::hash_combine(hash_value, hash<unsigned int>{}(elem));
+    return hash_value;
+  }
+};
+
 int main() {
-  using namespace std;
 
   struct machine {
     vector<vector<unsigned int>> button_wiring_schematics;
@@ -162,7 +174,7 @@ int main() {
     queue<machine_state> states;
     machine_state &init_state{states.emplace()};
     init_state.joltage_counters.resize(m.joltage_requirements.size());
-    set<vector<unsigned int>> visited_states;
+    unordered_set<vector<unsigned int>> visited_states;
     visited_states.insert(init_state.joltage_counters);
     machine_state current_state;
     while (!states.empty()) {
